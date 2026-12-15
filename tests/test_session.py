@@ -248,6 +248,29 @@ class SessionTests(unittest.TestCase):
                 self.assertIn(f"path-head={self.bin}", result.stdout)
                 self.assertIn("us-east-1", result.stdout)
 
+    def test_env_accepts_export_prefixed_and_commented_lines(self):
+        (self.root / ".env").write_text(
+            "# AWS_REGION=commented-out\n"
+            "export AWS_ACCESS_KEY_ID=test\n"
+            "  export AWS_SECRET_ACCESS_KEY=test  \n"
+            "export AWS_REGION=us-east-1\r\n"
+            "export AWS_ENDPOINT_URL=http://localhost:4566\n"
+        )
+        body = (
+            ". scripts/session.sh >/dev/null; "
+            "printenv AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY "
+            "AWS_REGION AWS_ENDPOINT_URL"
+        )
+        for shell in self.shells():
+            with self.subTest(shell=shell):
+                result = self.run_shell(shell, body, KATAS_SKIP_GATE="1")
+
+                self.assertEqual(
+                    result.stdout,
+                    "test\ntest\nus-east-1\nhttp://localhost:4566\n",
+                    result.stderr,
+                )
+
     def test_activation_exports_the_aws_vars_to_child_processes(self):
         self.write_env()
         for shell in self.shells():
@@ -344,15 +367,18 @@ class SessionTests(unittest.TestCase):
         for name in AWS_VARS:
             self.assertIn(f"{name}=unset", result.stdout)
 
-    def test_env_export_line_is_treated_as_missing(self):
+    def test_env_export_line_parses_and_absent_keys_still_error(self):
         fixture = ENV_FIXTURE.replace(
+            "AWS_ENDPOINT_URL=http://localhost:4566", ""
+        ).replace(
             "AWS_REGION=us-east-1", "export AWS_REGION=us-east-1"
         )
         (self.root / ".env").write_text(fixture)
         body = '. scripts/session.sh; printf "status=%s\\n" "$?"; echo alive'
         result = self.run_bash(body, KATAS_SKIP_GATE="1")
 
-        self.assertIn("is missing: AWS_REGION", result.stderr)
+        self.assertIn("is missing: AWS_ENDPOINT_URL", result.stderr)
+        self.assertNotIn("AWS_REGION", result.stderr)
         self.assertIn("status=1", result.stdout)
         self.assertIn("alive", result.stdout)
 

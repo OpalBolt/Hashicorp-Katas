@@ -41,6 +41,11 @@ katas_apply_env() {
     local access_key='' secret_key='' region='' endpoint=''
     local exported
     while IFS= read -r line || [ -n "$line" ]; do
+        line=${line#"${line%%[![:space:]]*}"}
+        case $line in ''|'#'*) continue ;; esac
+        line=${line#export[[:space:]]}
+        line=${line#"${line%%[![:space:]]*}"}
+        line=${line%"${line##*[![:space:]]}"}
         key=${line%%=*}
         [ "$key" != "$line" ] || continue
         value=${line#*=}
