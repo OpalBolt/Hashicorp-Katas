@@ -105,7 +105,11 @@ katas_start() {
     local repo_root containers services id service
     local setup_hint='Run `mise run setup` first.'
     local inspect_format
-    repo_root=$(cd -- "$(dirname -- "$katas_source_file")/.." && pwd)
+    if [ "$katas_shell" = zsh ]; then
+        eval 'repo_root=${katas_source_file:a:h:h}'
+    else
+        repo_root=$(cd -- "$(dirname -- "$katas_source_file")/.." && pwd)
+    fi
     inspect_format='{{.State.Running}} '
     inspect_format+='{{index .Config.Labels "com.docker.compose.service"}}'
 

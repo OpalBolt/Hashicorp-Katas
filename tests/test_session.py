@@ -271,6 +271,23 @@ class SessionTests(unittest.TestCase):
                     result.stderr,
                 )
 
+    def test_repo_root_survives_a_stdout_printing_chpwd_hook(self):
+        if not shutil.which("zsh"):
+            self.skipTest("zsh is not installed")
+        self.write_env()
+        body = (
+            "chpwd() { print 'Python virtualenv project detected. "
+            "Run mkvenv to setup autoswitching'; }; "
+            ". scripts/session.sh >/dev/null; "
+            'printf "path-head=%s\\n" "${PATH%%:*}"; '
+            "printenv AWS_REGION"
+        )
+        result = self.run_zsh(body, KATAS_SKIP_GATE="1")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(f"path-head={self.bin}", result.stdout)
+        self.assertIn("us-east-1", result.stdout)
+
     def test_activation_exports_the_aws_vars_to_child_processes(self):
         self.write_env()
         for shell in self.shells():
