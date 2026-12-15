@@ -126,7 +126,7 @@ AWS provider settings do not configure Terraform's backend.
 ## Start a session
 
 Start the training containers with `mise run setup` first. From the repository
-root, activate a work session in your current shell:
+root, activate a work session in your current bash or zsh shell:
 
 ```bash
 source scripts/session.sh

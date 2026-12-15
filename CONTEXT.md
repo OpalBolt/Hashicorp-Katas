@@ -59,9 +59,10 @@ capture log. Available only while a session is active; it never shadows the
 real tools.
 
 **Session script**
-A sourced script that activates the katas environment in the current shell: it
-loads `.env`, puts the capture wrapper on PATH, and refuses to activate unless
-the training containers are running. `katas-off` deactivates it.
+A sourced bash or zsh script that activates the katas environment in the
+current shell: it loads `.env`, puts the capture wrapper on PATH, and refuses
+to activate unless the training containers are running. `katas-off` deactivates
+it.
 
 **Capture log**
 An append-only JSONL file in the slice's evidence folder. Each entry is one

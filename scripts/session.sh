@@ -1,25 +1,106 @@
 #!/usr/bin/env bash
 # Sourced into the learner's shell: source scripts/session.sh from the repo root.
 
-[ -n "${BASH_VERSION:-}" ] || {
-    printf 'tfw session needs bash: source scripts/session.sh\n' >&2
-    return 1
-}
+katas_shell=
+if [ -n "${BASH_VERSION:-}" ]; then
+    katas_shell=bash
+elif [ -n "${ZSH_VERSION:-}" ]; then
+    katas_shell=zsh
+fi
+if [ -z "$katas_shell" ]; then
+    printf 'tfw session needs bash or zsh: source scripts/session.sh\n' >&2
+    # return keeps a shell that sourced this alive; exit covers the executed case.
+    # shellcheck disable=SC2317
+    return 1 2>/dev/null || exit 1
+fi
 
-if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+# Both shells parse the whole file, so shell-specific syntax stays inside eval.
+katas_source_file=
+katas_executed=0
+case $katas_shell in
+    bash)
+        eval 'katas_source_file=${BASH_SOURCE[0]}'
+        eval '[ "$0" = "$katas_source_file" ] && katas_executed=1'
+        ;;
+    zsh)
+        eval 'katas_source_file=${(%):-%x}'
+        eval 'case $ZSH_EVAL_CONTEXT in *:file*) ;; *) katas_executed=1 ;; esac'
+        ;;
+esac
+if [ "$katas_executed" = 1 ]; then
     printf 'source this from the repo root: source scripts/session.sh\n' >&2
     exit 1
 fi
+unset katas_executed
+
+# Reads .env, then saves the four current AWS values and exports the .env ones.
+# .env values and environment values never reach an eval string: only the four
+# script-owned variable names are ever eval-indirected.
+katas_apply_env() {
+    local line key value missing seen=''
+    local access_key='' secret_key='' region='' endpoint=''
+    local exported
+    while IFS= read -r line || [ -n "$line" ]; do
+        key=${line%%=*}
+        [ "$key" != "$line" ] || continue
+        value=${line#*=}
+        case $value in
+            \"*\")
+                value=${value#\"}
+                value=${value%\"}
+                ;;
+            \'*\')
+                value=${value#\'}
+                value=${value%\'}
+                ;;
+        esac
+        case $key in
+            AWS_ACCESS_KEY_ID) access_key=$value ;;
+            AWS_SECRET_ACCESS_KEY) secret_key=$value ;;
+            AWS_REGION) region=$value ;;
+            AWS_ENDPOINT_URL) endpoint=$value ;;
+            *) continue ;;
+        esac
+        seen="$seen $key"
+    done < "$1/.env"
+
+    missing=
+    for key in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_ENDPOINT_URL; do
+        case " $seen " in
+            *" $key "*) ;;
+            *) missing="$missing $key" ;;
+        esac
+    done
+    if [ -n "$missing" ]; then
+        printf '.env at %s/.env is missing:%s\n' "$1" "$missing" >&2
+        return 1
+    fi
+
+    # Save the four values once so re-sourcing keeps the learner's originals.
+    if [ -z "${KATAS_SESSION_ACTIVE:-}" ]; then
+        for key in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_ENDPOINT_URL; do
+            eval "[ -n \"\${$key+x}\" ]" || continue
+            eval "value=\${$key}"
+            eval "KATAS_SAVED_$key=\$value"
+            exported=
+            case $katas_shell in
+                bash) eval 'case "$(declare -p "$key")" in declare\ -x*) exported=1 ;; esac' ;;
+                zsh) eval 'case ${(tP)key} in *export*) exported=1 ;; esac' ;;
+            esac
+            [ -z "$exported" ] || eval "KATAS_SAVED_${key}_X=1"
+        done
+        KATAS_SESSION_ACTIVE=1
+    fi
+
+    export "AWS_ACCESS_KEY_ID=$access_key" "AWS_SECRET_ACCESS_KEY=$secret_key"
+    export "AWS_REGION=$region" "AWS_ENDPOINT_URL=$endpoint"
+}
 
 katas_start() {
-    local repo_root containers services id service line key value
+    local repo_root containers services id service
     local setup_hint='Run `mise run setup` first.'
-    local inspect_format missing
-    local -a found=() found_values=()
-    local index
-    KATAS_AWS_VARS="AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY"
-    KATAS_AWS_VARS="$KATAS_AWS_VARS AWS_REGION AWS_ENDPOINT_URL"
-    repo_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+    local inspect_format
+    repo_root=$(cd -- "$(dirname -- "$katas_source_file")/.." && pwd)
     inspect_format='{{.State.Running}} '
     inspect_format+='{{index .Config.Labels "com.docker.compose.service"}}'
 
@@ -31,12 +112,15 @@ katas_start() {
             return 1
         }
         services=
-        for id in $containers; do
+        while IFS= read -r id; do
+            [ -n "$id" ] || continue
             service=$(sh "$repo_root/scripts/container.sh" inspect \
                 --format "$inspect_format" "$id")
             services="${services}
 $service"
-        done
+        done <<KATAS_CONTAINERS
+$containers
+KATAS_CONTAINERS
         for service in floci floci-ui postgres; do
             printf '%s\n' "$services" | grep -Fx "true $service" >/dev/null || {
                 printf 'Service %s is not running. %s\n' "$service" "$setup_hint" >&2
@@ -50,56 +134,7 @@ $service"
         return 1
     fi
 
-    while IFS= read -r line || [ -n "$line" ]; do
-        key=${line%%=*}
-        [ "$key" != "$line" ] || continue
-        case " $KATAS_AWS_VARS " in
-            *" $key "*) ;;
-            *) continue ;;
-        esac
-        value=${line#*=}
-        case $value in
-            \"*\")
-                value=${value#\"}
-                value=${value%\"}
-                ;;
-            \'*\')
-                value=${value#\'}
-                value=${value%\'}
-                ;;
-        esac
-        found+=("$key")
-        found_values+=("$value")
-    done < "$repo_root/.env"
-
-    missing=
-    for key in $KATAS_AWS_VARS; do
-        case " ${found[*]} " in
-            *" $key "*) ;;
-            *) missing="$missing $key" ;;
-        esac
-    done
-    if [ -n "$missing" ]; then
-        printf '.env at %s is missing:%s\n' "$repo_root/.env" "$missing" >&2
-        return 1
-    fi
-
-    # Save the four values once so re-sourcing keeps the learner's originals.
-    if [ -z "${KATAS_SESSION_ACTIVE:-}" ]; then
-        for key in $KATAS_AWS_VARS; do
-            [ -z "${!key+x}" ] || {
-                printf -v "KATAS_SAVED_$key" '%s' "${!key}"
-                case "$(declare -p "$key")" in
-                    declare\ -x*) printf -v "KATAS_SAVED_${key}_X" '%s' 1 ;;
-                esac
-            }
-        done
-        KATAS_SESSION_ACTIVE=1
-    fi
-
-    for index in "${!found[@]}"; do
-        export "${found[index]}=${found_values[index]}"
-    done
+    katas_apply_env "$repo_root" || return 1
 
     KATAS_SESSION_BIN=$repo_root/scripts/bin
     case ":$PATH:" in
@@ -109,19 +144,23 @@ $service"
     export PATH
 
     katas-off() {
-        local key saved exported bin=$KATAS_SESSION_BIN
-        for key in $KATAS_AWS_VARS; do
-            saved="KATAS_SAVED_$key"
-            exported="KATAS_SAVED_${key}_X"
-            if [ -z "${!saved+x}" ]; then
+        local key value exported bin=$KATAS_SESSION_BIN
+        for key in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION AWS_ENDPOINT_URL; do
+            if eval "[ -z \"\${KATAS_SAVED_$key+x}\" ]"; then
                 unset "$key"
-            elif [ -n "${!exported:-}" ]; then
-                export "$key=${!saved}"
             else
-                # declare +x inside a function would localize the variable.
-                export -n "$key=${!saved}"
+                eval "value=\${KATAS_SAVED_$key}"
+                eval "exported=\${KATAS_SAVED_${key}_X:-}"
+                if [ -n "$exported" ]; then
+                    export "$key=$value"
+                else
+                    case $katas_shell in
+                        bash) eval 'export -n "$key=$value"' ;;
+                        zsh) eval 'typeset -g +x "$key=$value"' ;;
+                    esac
+                fi
             fi
-            unset "$saved" "$exported"
+            unset "KATAS_SAVED_$key" "KATAS_SAVED_${key}_X"
         done
         case ":$PATH:" in
             *":$bin:"*)
@@ -132,7 +171,7 @@ $service"
                 export PATH
                 ;;
         esac
-        unset KATAS_SESSION_BIN KATAS_SESSION_ACTIVE KATAS_AWS_VARS
+        unset KATAS_SESSION_BIN KATAS_SESSION_ACTIVE katas_shell
         printf 'katas session off\n'
         unset -f katas-off
     }
@@ -142,8 +181,10 @@ $service"
 }
 
 katas_start || {
-    unset -f katas_start
-    [ -z "${KATAS_SESSION_ACTIVE:-}" ] && unset KATAS_AWS_VARS
+    unset -f katas_start katas_apply_env
+    unset katas_source_file
+    [ -z "${KATAS_SESSION_ACTIVE:-}" ] && unset katas_shell
     return 1
 }
-unset -f katas_start
+unset -f katas_start katas_apply_env
+unset katas_source_file
