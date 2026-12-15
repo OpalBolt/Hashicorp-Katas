@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Run a wrapped tool and record the command in the slice capture log."""
+
+import codecs
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+
+DEFAULT_TOOL = "terraform"
+WRAPPED_TOOLS = ("terraform", "aws")
+OUTPUT_LIMIT = 65536
+PART_FOLDERS = {"code", "evidence", "warmup"}
+TRACK_FOLDERS = {"terraform", "vault", "terraform-vault", "adversary"}
+
+# shortcut: the denylist covers terraform only, add per-tool denylists
+# when vault support lands.
+DENYLIST = (
+    (("state", "pull"), "state pull prints raw state, which is never submitted"),
+    (("state", "show"), "state show reads raw state"),
+    (("console",), "console is interactive and reads raw state"),
+)
+
+
+def slice_folder(start):
+    # slices sit one or two levels below submissions: submissions/<slice> or
+    # submissions/<topic>/<slice>, so both depths count and part folders do not.
+    for folder in (start, *start.parents):
+        if folder.name in PART_FOLDERS:
+            continue
+        if folder.parent.name == "submissions" and folder.name not in TRACK_FOLDERS:
+            return folder
+        if folder.parent.parent.name == "submissions":
+            return folder
+    return None
+
+
+def is_json_flag(arg):
+    return arg in ("-json", "--json") or arg.startswith(("-json=", "--json="))
+
+
+def denial_reason(args):
+    if any(is_json_flag(arg) for arg in args):
+        return "-json output includes sensitive values"
+    words = tuple(arg for arg in args if not arg.startswith("-"))
+    for prefix, reason in DENYLIST:
+        if words[: len(prefix)] == prefix:
+            return reason
+    return None
+
+
+def truncate(output):
+    dropped = len(output) - OUTPUT_LIMIT
+    if dropped <= 0:
+        return output
+    return f"... [truncated {dropped} chars]\n" + output[-OUTPUT_LIMIT:]
+
+
+def dispatch(args):
+    if args and args[0] in WRAPPED_TOOLS:
+        return args[0], args[1:]
+    return DEFAULT_TOOL, args
+
+
+def run(command):
+    tool = command[0]
+    try:
+        process = subprocess.Popen(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            bufsize=0,
+        )
+    except FileNotFoundError:
+        message = f"tfw: {tool} not found\n"
+        sys.stderr.write(message)
+        return 127, message
+    except PermissionError:
+        message = f"tfw: {tool} is not executable\n"
+        sys.stderr.write(message)
+        return 126, message
+    decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
+    chunks = []
+    while True:
+        data = os.read(process.stdout.fileno(), 65536)
+        if not data:
+            break
+        text = decoder.decode(data)
+        chunks.append(text)
+        sys.stdout.write(text)
+        sys.stdout.flush()
+    chunks.append(decoder.decode(b"", True))
+    return process.wait(), "".join(chunks)
+
+
+def record(folder, tool, args, exit_code, output, duration_ms):
+    entry = {
+        "ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "cwd": str(Path.cwd()),
+        "tool": tool,
+        "args": args,
+        "exit": exit_code,
+        "duration_ms": duration_ms,
+        "output": truncate(output),
+    }
+    try:
+        evidence = folder / "evidence"
+        evidence.mkdir(exist_ok=True)
+        with (evidence / "capture.jsonl").open("a", encoding="utf-8") as log:
+            log.write(json.dumps(entry) + "\n")
+    except OSError as error:
+        sys.stderr.write(f"tfw: cannot write capture log: {error}\n")
+
+
+def main(argv):
+    tool, args = dispatch(argv[1:])
+    folder = slice_folder(Path.cwd())
+    reason = denial_reason(args) if tool == "terraform" else None
+    if folder is None:
+        sys.stderr.write(
+            "tfw: not inside a submissions slice folder, running without recording\n"
+        )
+    elif reason is not None:
+        sys.stderr.write(f"tfw: not recording this command: {reason}\n")
+    start = time.monotonic()
+    try:
+        exit_code, output = run([tool, *args])
+    except KeyboardInterrupt:
+        exit_code, output = 130, ""
+    if folder is not None and reason is None:
+        duration_ms = int((time.monotonic() - start) * 1000)
+        record(folder, tool, args, exit_code, output, duration_ms)
+    return exit_code
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
