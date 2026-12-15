@@ -14,9 +14,11 @@ Terraform configurations are made of blocks. Knowing what each block does helps
 you read a configuration before you run it and choose the right place for each
 value.
 
-This foundations slice needs only Terraform. It does not need containers, AWS, or a
-cloud account.
-No cloud setup is needed.
+This foundations slice needs only the local provider, so the tasks use no cloud
+resources. The work session still checks the training containers: run
+`mise run setup` once, then start a work session as
+[Local setup](../../setup.md#start-a-session) describes, so your task commands
+land in the capture log.
 
 Use the provided `submissions/terraform/00-block-types/` folder.
 Its `example/` and `code/` folders keep the example and your task separate.
@@ -384,10 +386,11 @@ Keep the generated report separate from `source.txt`.
 
 #### Evidence to produce
 
-- The completed `.tf` files, `.terraform.lock.hcl`, and `source.txt`.
-- `terraform fmt` and `terraform validate` output.
-- Plan output showing one report and no cloud resources.
-- A safe state inspection, the printed report path, and the report contents.
+- The completed `.tf` files, `.terraform.lock.hcl`, and `source.txt` in `code/`.
+- The capture log shows `terraform fmt` and `terraform validate` output.
+- The capture log shows the plan for one report and no cloud resources.
+- The capture log shows a safe state inspection and the printed report path, and
+  the generated report remains separate from `source.txt`.
 
 ## Explain
 

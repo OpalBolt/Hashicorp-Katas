@@ -17,8 +17,10 @@ without creating cloud resources.
 
 Start this slice in a new folder: `submissions/terraform/01-workflow/`.
 
-Use the local AWS target at `localhost:4566`. Set the shell variables in
-[Local setup](../../setup.md) first.
+Use the local AWS target at `localhost:4566`. Start a work session with
+`mise run session` first, then run Terraform through the capture wrapper, for
+example `tfw plan`. [Local setup](../../setup.md#start-a-session) covers the
+one-time `.env` setup.
 Write all Terraform configuration yourself.
 Follow the [Terraform evidence guidance](../../grading.md#terraform-evidence-without-duplicate-logs).
 You do not need separate initialization or apply logs.
@@ -203,9 +205,11 @@ Terraform 02 copies this configuration, so later slices continue from this bucke
 
 #### Evidence to produce
 
-- The configuration files, provider version constraint, and `.terraform.lock.hcl`.
-- The plan output before creation.
-- A safe state inspection and a local AWS check showing the bucket and object.
+- The configuration files, provider version constraint, and `.terraform.lock.hcl`
+  in `code/`.
+- The capture log shows the plan output before creation.
+- The capture log shows a safe state inspection and a local AWS check of the
+  bucket and object run through the wrapper.
 
 ### Task 02 — Change one resource through the workflow
 
@@ -230,9 +234,10 @@ Choose the value and work out the expected action yourself.
 
 #### Evidence to produce
 
-- The changed configuration.
-- The plan output before the apply.
-- A safe state inspection or a local AWS check showing the changed value.
+- The changed configuration in `code/`.
+- The capture log shows the plan output before the apply.
+- The capture log shows a safe state inspection or a local AWS check of the
+  changed value run through the wrapper.
 
 ### Task 03 — Remove the local resources
 
@@ -253,22 +258,57 @@ Destroy the resources from the same working folder and state used in the earlier
 
 #### Evidence to produce
 
-- Destroy output.
-- The resulting state inspection.
-- A local AWS check that shows the resources are absent.
+- The capture log shows the destroy output.
+- The capture log shows the resulting state inspection.
+- The capture log shows a local AWS check run through the wrapper that
+  confirms the resources are absent.
 
-### Warm-up — Review a saved plan
+### Warm-up — Capture output and review a saved plan
 
-Before Task 04, practice separating a local plan review from an apply decision.
-Work in
-`submissions/terraform/01-workflow/warmup/task-04-saved-plan-review.md`.
+Before Task 04, practice manual capture, then a local plan review kept separate
+from the apply decision. Manual capture is the path for a command that the
+capture wrapper does not cover. Work in
+`submissions/terraform/01-workflow/warmup/`.
 
-#### Starter
+#### Step 1 — Capture a command result yourself
+
+Run these commands from inside `submissions/terraform/01-workflow/warmup/`.
+Run one harmless command that succeeds and one that fails:
+
+```bash
+ls . > manual-capture-success.txt 2>&1
+ls missing-folder 2>&1 | tee manual-capture-failure.txt
+echo "exit: $?"
+set -o pipefail
+ls missing-folder 2>&1 | tee /dev/null
+echo "exit: $?"
+```
+
+`>` writes output to a file. `tee` shows output and saves a copy. Both
+overwrite an existing file. `2>&1` includes error output. Check the original
+command's exit status: `tee` hides a failure unless `set -o pipefail` is active
+in the shell.
+
+**Starter:** `submissions/terraform/01-workflow/warmup/task-04-manual-capture.md`
+
+```markdown
+# Manual capture record
+
+- Command captured with `>`: [fill in]
+- Command captured with `tee`: [fill in]
+- Exit status the pipeline reported before `set -o pipefail`: [fill in]
+- Exit status the pipeline reported after `set -o pipefail`: [fill in]
+```
+
+#### Step 2 — Review a saved plan
 
 In a fictional review, Terraform created a saved plan for a local-file release
 note. The plan proposes creating `local_file.release_note` with filename
 `release-note.txt` and content `Release 7 is ready.` It also proposes no other
 resource changes. The reviewer must inspect the plan before applying it.
+
+**Starter:**
+`submissions/terraform/01-workflow/warmup/task-04-saved-plan-review.md`
 
 Copy this incomplete evidence table and replace every `???`:
 
@@ -290,17 +330,26 @@ Apply the exact saved plan? ???
 
 #### Done when
 
+- Both captured output files sit in `warmup/` and hold the command output.
+- The failing command's captured file includes its error output.
+- The record states the exit status the pipeline reported with and without
+  `set -o pipefail`.
+- The record names the command captured with `>` and the command captured
+  with `tee`.
 - The review entries match the supplied plan and scenario.
 - The stop condition identifies a plan difference that requires further
   review.
 - The evidence entry connects the reviewed plan to a post-apply check.
 - The decision follows from the plan review.
 - The completed artifact is saved as `warmup/task-04-saved-plan-review.md`.
+- The completed record is saved as `warmup/task-04-manual-capture.md`.
 
 #### Evidence to produce
 
-Submit the completed Markdown artifact in
-`submissions/terraform/01-workflow/warmup/task-04-saved-plan-review.md`.
+- The two captured output files and the completed record in
+  `submissions/terraform/01-workflow/warmup/`.
+- The completed Markdown artifact in
+  `submissions/terraform/01-workflow/warmup/task-04-saved-plan-review.md`.
 
 ### Task 04 — Apply an inspected saved plan
 
@@ -331,10 +380,12 @@ inspect the human-readable plan, and apply that exact saved plan.
 
 #### Evidence to produce
 
-- The reviewed, redacted `terraform show` text for the saved plan.
-- A record of the apply command naming the saved plan file and its output.
-- A later no-change plan.
-- A short note identifying the working folder and confirming that the binary
+- The capture log shows the reviewed, redacted `terraform show` text for the
+  saved plan.
+- The capture log shows the apply command naming the saved plan file and its
+  output.
+- The capture log shows a later no-change plan.
+- A short note in `code/` names the working folder and confirms that the binary
   plan was kept local and ignored.
 
 ## Explain

@@ -230,7 +230,8 @@ submissions/capstone/code/mossvale-supply/ your working copy
 Use the customer start and reset tasks in `customers/mossvale-supply/README.md`.
 Never edit the baseline. Keep authored task artifacts in
 `submissions/capstone/code/`. Keep runtime captures in
-`submissions/capstone/evidence/`, with task numbers in their filenames.
+`submissions/capstone/evidence/`. Start a work session with
+`mise run session`, and the capture log records each wrapped command in order.
 Follow the [evidence format](grading.md#evidence-format).
 Keep your build-stage answers in `submissions/capstone/answers.md`. Give each
 task Explain answer a heading that matches its question, such as
@@ -266,13 +267,14 @@ assuming that a refactor makes existing resources safe.
 
 #### Evidence to produce
 
-Keep final configuration and task notes in `code/`. Capture commands,
-redacted plan output, relevant state checks, and before-and-after runtime
-results in `evidence/` files named with the `task-05-` prefix.
+Keep final configuration and task notes in `code/`. The capture log shows the
+commands, redacted plan output, relevant state checks, and before-and-after
+runtime results in order.
 
 #### Explain
 
-Answer from your own change and evidence. Point to evidence by filename.
+Answer from your own change and evidence. Cite the capture log entry or
+artifact that supports each point.
 
 ##### Task 05 Explain 1
 
@@ -352,13 +354,15 @@ boundary, and secret handling.
 
 #### Evidence to produce
 
-Capture redacted before and after status, recovery, access, and
-secret-handling results in `evidence/` files named with the `task-06-` prefix.
-Keep raw secret values outside the repository.
+Record redacted before and after status, recovery, access, and
+secret-handling results in `evidence/`. Vault CLI output is captured manually,
+as [Manual capture](grading.md#manual-capture) describes. Keep raw secret values
+outside the repository.
 
 #### Explain
 
-Answer from your own change and evidence. Point to evidence by filename.
+Answer from your own change and evidence. Cite the capture log entry or
+artifact that supports each point.
 
 ##### Task 06 Explain 1
 
@@ -438,13 +442,14 @@ observable without exposing credentials.
 
 #### Evidence to produce
 
-Keep the before-and-after workflow excerpts and task notes in `code/`. Capture
+Keep the before-and-after workflow excerpts and task notes in `code/`. Record
 allowed and rejected path results, permission checks, and redacted logs in
-`evidence/` files named with the `task-07-` prefix.
+`evidence/`.
 
 #### Explain
 
-Answer from your own change and evidence. Point to evidence by filename.
+Answer from your own change and evidence. Cite the capture log entry or
+artifact that supports each point.
 
 ##### Task 07 Explain 1
 
@@ -524,13 +529,13 @@ prove and what requires current client or vendor evidence.
 #### Evidence to produce
 
 Keep the decision record, dated official sources, and unresolved questions
-in `code/`. Capture local before and after results in `evidence/` files named
-with the `task-08-` prefix. Do not copy license text or secret values into the
-submission.
+in `code/`. Record local before and after results in order in `evidence/`. Do
+not copy license text or secret values into the submission.
 
 #### Explain
 
-Answer from your own change and evidence. Point to evidence by filename.
+Answer from your own change and evidence. Cite the capture log entry or
+artifact that supports each point.
 
 ##### Task 08 Explain 1
 

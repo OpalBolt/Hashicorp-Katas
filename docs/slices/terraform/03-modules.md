@@ -19,8 +19,10 @@ Copy `submissions/terraform/02-state/code/` into its `code/` folder and extend t
 Keep the local AWS resources and remote state from the previous slice
 working while you add isolated environment state.
 
-Use the local AWS target at `localhost:4566`. Use fictitious test values only. Keep the
-configuration and state ready for the Terraform and Vault slice that follows.
+Use the local AWS target at `localhost:4566`. Start a work session with
+`mise run session` and run Terraform through `tfw`. Use fictitious test values
+only. Keep the configuration and state ready for the Terraform and Vault slice
+that follows.
 Follow the [Terraform evidence guidance](../../grading.md#terraform-evidence-without-duplicate-logs).
 
 ## Concepts
@@ -86,10 +88,11 @@ Reuse the bucket from Terraform 02 rather than adding an unrelated service.
 
 #### Evidence to produce
 
-- The copied and extended configuration files and `.terraform.lock.hcl`.
-- The map and the resource declaration that consumes it.
-- The plan for the resources derived from the map.
-- A local AWS check and state inspection for the created resources.
+- The copied and extended configuration files and `.terraform.lock.hcl` in `code/`.
+- The map and the resource declaration that consumes it in `code/`.
+- The capture log shows the plan for the resources derived from the map.
+- The capture log shows a local AWS check run through the wrapper and a state
+  inspection of the created resources.
 
 ### Task 02 — Validate inputs and select a repetition method
 
@@ -115,11 +118,11 @@ identity of the resources.
 
 #### Evidence to produce
 
-- The variable declaration, validation rule, and local values.
-- A successful check with valid input.
-- A failed validation check with invalid input.
-- A plan or state inspection showing the chosen resource addresses.
-- A short note explaining the choice of `count` or `for_each`.
+- The variable declaration, validation rule, and local values in `code/`.
+- The capture log shows a successful check with valid input.
+- The capture log shows a failed validation check with invalid input.
+- The capture log shows the chosen resource addresses.
+- A short note in `code/` explains the choice of `count` or `for_each`.
 
 ### Task 03 — Read an existing resource
 
@@ -148,11 +151,12 @@ Keep its ownership separate from the resources that use the lookup result.
 
 #### Evidence to produce
 
-- The data source configuration and the object it reads.
-- Plan output for the read.
-- A safe output or state inspection showing the consumed value without
-  exposing secrets.
-- A local AWS check that distinguishes the existing object from managed objects.
+- The data source configuration in `code/` and the object it reads.
+- The capture log shows the plan for the read.
+- The capture log shows a safe output or state inspection of the consumed value
+  without exposing secrets.
+- The capture log shows a local AWS check run through the wrapper that
+  distinguishes the existing object from managed objects.
 
 ### Warm-up for Task 04 — Sketch a report-format interface
 
@@ -185,7 +189,7 @@ separate from the graded Task evidence. Do not copy it into a Task answer.
 
 #### Evidence
 
-- Save the completed interface sketch at the Starter path.
+- The completed interface sketch sits at the Starter path.
 
 ### Task 04 — Turn the configuration into a module
 
@@ -214,11 +218,12 @@ Choose what callers supply and which identifiers they need back.
 
 #### Evidence to produce
 
-- The child module files and its input and output declarations.
-- The root module calls and their distinct inputs.
-- The plan for both module instances.
-- State and local AWS checks for both module instances.
-- A safe inspection showing the module output was consumed.
+- The child module files and its input and output declarations in `code/`.
+- The root module calls and their distinct inputs in `code/`.
+- The capture log shows the plan for both module instances.
+- The capture log shows state checks and local AWS checks run through the
+  wrapper for both module instances.
+- The capture log shows a safe inspection of the consumed module output.
 
 ### Task 05 — Isolate environment state
 
@@ -248,10 +253,11 @@ not just in Terraform state.
 
 #### Evidence to produce
 
-- The environment layout and state configuration.
-- State inspections that identify the separate state locations without
-  exposing secrets.
-- Plans for both environments and a local AWS check of their distinct resources.
+- The environment layout and state configuration in `code/`.
+- The capture log shows state inspections that identify the separate state
+  locations without exposing secrets.
+- The capture log shows plans for both environments and a local AWS check of
+  their distinct resources run through the wrapper.
 
 ### Task 06 — Test the module
 
@@ -277,10 +283,10 @@ module behavior without relying on a real cloud account.
 
 #### Evidence to produce
 
-- The Terraform test file and the module behavior it checks.
-- Test discovery and successful test output.
-- The assertion result, with secrets and tokens redacted.
-- A note identifying which environment state the test used.
+- The Terraform test file in `code/` and the module behavior it checks.
+- The capture log shows test discovery and successful test output.
+- The capture log shows the assertion result, with secrets and tokens redacted.
+- A note in `code/` identifies which environment state the test used.
 
 ## Explain
 

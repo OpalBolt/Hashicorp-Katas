@@ -19,6 +19,9 @@ Start this slice by copying your `submissions/vault/02-vault-server/code/` folde
 `submissions/vault/03-dynamic-secrets/code/`. Extend the copied work in the new
 folder. Keep the Vault server work from the previous slice. Use fictitious test
 values. Redact credentials, tokens, passwords, and secret values from evidence.
+The capture wrapper covers Terraform and the AWS CLI only, so capture Vault CLI
+output manually as [How grading works](../../grading.md#manual-capture)
+describes.
 
 ## Concepts
 
@@ -97,7 +100,8 @@ Check that the jobs use separate identities: [complete]
 
 #### Evidence to produce
 
-- The completed record in `submissions/vault/03-dynamic-secrets/warmup/report-job-leases.md`.
+- The completed record sits in
+  `submissions/vault/03-dynamic-secrets/warmup/report-job-leases.md`.
 
 ### Task 01 — Request database credentials on demand
 
@@ -134,10 +138,13 @@ You do not need to build an application to test database access.
 
 #### Evidence to produce
 
-- Redacted database connection and role configuration.
-- Redacted output for both credential requests.
-- Lease metadata that shows separate requests and bounded lifetimes.
-- A redacted check that each credential can access the test database.
+- The database connection and role configuration in `code/`, with values
+  redacted.
+- Captured output shows both credential requests, with values redacted.
+- Captured output shows lease metadata for separate requests and bounded
+  lifetimes.
+- Captured output records each credential reading the test database, with values
+  redacted.
 
 ### Task 02 — Revoke one lease and inspect the database
 
@@ -167,11 +174,13 @@ longer works while the other user remains separate.
 
 #### Evidence to produce
 
-- A redacted database user listing before revocation.
-- Redacted pre-revocation checks for both users.
-- Redacted lease revocation output.
-- Redacted post-revocation checks for both users.
-- A short statement that explains which user the revoked lease created.
+- Captured output shows the database users before revocation, with credentials
+  redacted.
+- Captured output records both users working before revocation, with values redacted.
+- Captured output shows the lease revocation, with values redacted.
+- Captured output shows the post-revocation checks for both users, with values
+  redacted.
+- A short note in `code/` explains which user the revoked lease created.
 
 ### Warm-up for Task 03 — Analyze service-account rotation
 
@@ -195,7 +204,8 @@ New credential access after rotation: [complete]
 
 #### Evidence to produce
 
-- The completed record in `submissions/vault/03-dynamic-secrets/warmup/service-account-rotation.md`.
+- The completed record sits in
+  `submissions/vault/03-dynamic-secrets/warmup/service-account-rotation.md`.
 
 ### Task 03 — Rotate a static database credential
 
@@ -225,10 +235,13 @@ working.
 
 #### Evidence to produce
 
-- Redacted static-role configuration and metadata.
-- A redacted pre-rotation access check.
-- Redacted rotation output.
-- Redacted checks that show old access fails and new access succeeds.
+- The static-role configuration in `code/` and captured metadata, with
+  credentials redacted.
+- Captured output records the old credential working before rotation, with values
+  redacted.
+- Captured output shows the completed rotation, with values redacted.
+- Captured output records the old credential failing and the new credential working
+  after rotation, with values redacted.
 
 ### Break it on purpose (ungraded) — Let a test lease expire
 
@@ -252,9 +265,11 @@ lease expire, then test a new database connection and inspect the result.
 
 #### Evidence to produce
 
-- Redacted lease lifetime metadata and pre-expiry connection result.
-- Redacted expiry, post-expiry connection, and working-environment checks.
-- A short explanation of the result, including any revocation failure.
+- Captured output shows the lease lifetime and the pre-expiry connection result,
+  with values redacted.
+- Captured output shows the expiry, the post-expiry connection, and the
+  working-environment checks, with values redacted.
+- A short note in `code/` explains the result, including any revocation failure.
 
 ## Explain
 

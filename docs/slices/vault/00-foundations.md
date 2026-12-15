@@ -142,7 +142,7 @@ flowchart LR
 
 #### Evidence
 
-- Save the completed diagram at the Starter path.
+- The completed diagram sits at the Starter path.
 
 ## Tasks
 

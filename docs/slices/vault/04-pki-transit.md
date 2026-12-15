@@ -22,7 +22,9 @@ Start this slice by copying your `submissions/vault/03-dynamic-secrets/code/` fo
 to `submissions/vault/04-pki-transit/code/`. Extend the copied work in the new
 folder. Keep the Vault server work usable for the later integration slice. Use
 fictitious test values. Redact keys, tokens, certificates, plaintext, and
-secret values from evidence.
+secret values from evidence. The capture wrapper covers Terraform and the AWS
+CLI only, so capture Vault CLI output manually as
+[How grading works](../../grading.md#manual-capture) describes.
 
 ## Concepts
 
@@ -114,7 +116,8 @@ Key kept offline or used rarely and why: [complete]
 
 #### Evidence to produce
 
-- The completed hierarchy in `submissions/vault/04-pki-transit/warmup/metrics-trust.md`.
+- The completed hierarchy sits in
+  `submissions/vault/04-pki-transit/warmup/metrics-trust.md`.
 
 ### Task 01 — Build a root and intermediate CA
 
@@ -142,10 +145,12 @@ intermediate CA for service certificates.
 
 #### Evidence to produce
 
-- Redacted root and intermediate CA metadata.
-- Redacted chain relationship output.
-- Redacted issuing configuration and lifetime metadata.
-- A note that identifies where each private key is stored outside the repository.
+- Captured root and intermediate CA metadata, with values redacted.
+- Captured output shows the chain relationship, with values redacted.
+- The issuing configuration in `code/` and captured lifetime metadata, with
+  values redacted.
+- A note in `code/` identifies where each private key is stored outside the
+  repository.
 
 ### Task 02 — Issue a short-lived service certificate
 
@@ -175,10 +180,11 @@ You do not need a running web service for the certificate checks in this slice.
 
 #### Evidence to produce
 
-- Redacted role metadata and TTL settings.
-- Redacted issuance metadata.
-- Certificate subject, issuer, SAN, and expiry with values minimized or masked.
-- A redacted record of private-key handling.
+- Captured role metadata and TTL settings, with values redacted.
+- Captured issuance metadata, with values redacted.
+- Captured output shows the certificate subject, issuer, SAN, and expiry with
+  values minimized or masked.
+- Captured output shows the private-key handling, with values redacted.
 
 ### Task 03 — Verify the certificate chain
 
@@ -203,10 +209,11 @@ root CA. Check the service identity during verification.
 
 #### Evidence to produce
 
-- Redacted successful chain-verification output.
-- Redacted identity-verification output.
-- A redacted failed verification result for an invalid chain or identity.
-- Certificate and issuer metadata without certificate contents.
+- Captured output records the chain verification succeeding, with values redacted.
+- Captured output records the identity check succeeding, with values redacted.
+- Captured output shows the failed verification for an invalid chain or
+  identity, with values redacted.
+- Captured certificate and issuer metadata without certificate contents.
 
 ### Task 04 — Encrypt, rotate, and decrypt with transit
 
@@ -238,11 +245,15 @@ The test client can represent the application. You do not need a separate applic
 
 #### Evidence to produce
 
-- Redacted transit policy and key metadata.
-- Redacted pre-rotation encryption and decryption checks.
-- Redacted rotation output showing key versions.
-- A redacted check that old ciphertext still decrypts after rotation.
-- A redacted check that new encryption uses the rotated version.
+- The transit policy in `code/` and captured key metadata, with values
+  redacted.
+- Captured output shows the encryption and decryption checks before rotation,
+  with values redacted.
+- Captured output shows the rotation and its key versions, with values redacted.
+- Captured output records the old ciphertext still decrypting after rotation, without
+  its contents.
+- Captured output records the new encryption using the rotated version, without
+  key or value contents.
 
 ### Task 05 — Hand over a secret with response wrapping
 
@@ -269,11 +280,12 @@ bounded lifetime.
 
 #### Evidence to produce
 
-- Redacted wrapped-response metadata and TTL.
-- A redacted recipient unwrap result.
-- A redacted second-use or expiry failure.
-- A note describing how the wrapped response reached the recipient without
-  exposing the token.
+- Captured wrapped-response metadata and TTL, with the token redacted.
+- Captured output records the recipient unwrapping the response, with values
+  redacted.
+- Captured output shows the second-use or expiry failure, with values redacted.
+- A note in `code/` describes how the wrapped response reached the recipient
+  without exposing the token.
 
 ## Explain
 

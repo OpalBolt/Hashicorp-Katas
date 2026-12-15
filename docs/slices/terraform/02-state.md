@@ -18,7 +18,9 @@ previous slice's Task 04 leaves its resources present. After you capture that
 task's evidence, clean up the resources from the original working folder and
 state. Task 01 in this slice then recreates them with a new working state.
 
-Use the local AWS target at `localhost:4566`. Use fictitious test values only. Keep the configuration and state that the next slice will need.
+Use the local AWS target at `localhost:4566`. Start a work session with
+`mise run session` and run Terraform through `tfw`. Use fictitious test values
+only. Keep the configuration and state that the next slice will need.
 Follow the [Terraform evidence guidance](../../grading.md#terraform-evidence-without-duplicate-logs).
 
 ## Concepts
@@ -123,9 +125,10 @@ Continue with the S3 bucket and text object from Terraform 01.
 
 #### Evidence to produce
 
-- The copied and extended configuration files and `.terraform.lock.hcl`.
-- A safe state inspection and a local AWS check of the recreated resources.
-- The working folder and state location.
+- The copied and extended configuration files and `.terraform.lock.hcl` in `code/`.
+- The capture log shows a safe state inspection and a local AWS check of the
+  recreated resources run through the wrapper.
+- A short note in `code/` names the working folder and state location.
 
 ### Warm-up — Plan a state migration
 
@@ -157,7 +160,7 @@ Use only this scenario. Do not configure a real backend.
 
 #### Evidence
 
-- Save the completed migration note at the Starter path.
+- The completed migration note sits at the Starter path.
 
 ### Task 02 — Move state to a remote backend
 
@@ -184,10 +187,10 @@ Check locking support in both the backend and the local AWS target.
 
 #### Evidence to produce
 
-- The backend configuration.
-- Migration output.
-- The remote backend object or a safe inspection of it.
-- A state inspection that does not expose secret values.
+- The backend configuration in `code/`.
+- The capture log shows the migration output.
+- The capture log shows the remote backend object or a safe inspection of it.
+- The capture log shows a state inspection that does not expose secret values.
 
 ### Task 03 — Observe state locking
 
@@ -209,10 +212,10 @@ Use two concurrent Terraform operations against the same remote state. Make the 
 
 #### Evidence to produce
 
-- Output that identifies the lock holder or lock metadata.
-- Output from the blocked operation.
-- Completion output from the first operation.
-- A post-lock state inspection.
+- The capture log shows output that identifies the lock holder or lock metadata.
+- The capture log shows the blocked operation.
+- The capture log shows the first operation completing.
+- The capture log shows a post-lock state inspection.
 
 ### Task 04 — Create and repair drift
 
@@ -235,9 +238,11 @@ Bucket tags or object contents give you a small, reversible attribute to investi
 
 #### Evidence to produce
 
-- The recorded manual change.
-- The plan that detects the drift.
-- A local AWS check of the corrected resource.
+- The capture log or a manual capture records the manual change made outside
+  Terraform.
+- The capture log shows the plan that detects the drift.
+- The capture log shows a local AWS check of the corrected resource run through
+  the wrapper.
 
 ### Task 05 — Import a hand-made resource
 
@@ -260,10 +265,10 @@ A second S3 bucket is one option. Choose a resource with a documented import ide
 
 #### Evidence to produce
 
-- The hand-made resource and its identifier.
-- The configuration added for it.
-- Import output and a state inspection.
-- The follow-up plan.
+- The hand-made resource and its identifier, recorded from the local AWS target.
+- The configuration added for it in `code/`.
+- The capture log shows the import output and a state inspection.
+- The capture log shows the follow-up plan.
 
 ### Task 06 — Rename a resource without replacement
 
@@ -285,9 +290,10 @@ Rename one Terraform resource address while keeping the underlying local AWS res
 
 #### Evidence to produce
 
-- The configuration before and after the rename.
-- The plan showing the address move.
-- A state and local AWS check showing the same resource remains.
+- The configuration before and after the rename in `code/`.
+- The capture log shows the plan with the address move.
+- The capture log shows a state check and a local AWS check run through the
+  wrapper that the same resource remains.
 
 ### Task 07 — Find a secret in state
 
@@ -310,10 +316,11 @@ The existing text object can hold the test value. You do not need a real credent
 
 #### Evidence to produce
 
-- The test configuration with the value redacted.
-- A redacted state inspection that identifies the value's location.
-- A short note about the access risk.
-- A final check that the working state remains available.
+- The test configuration in `code/` with the value redacted.
+- The capture log or a manual capture shows a redacted state inspection that
+  identifies the value's location.
+- A short note in `code/` about the access risk.
+- The capture log shows a final check that the working state remains available.
 
 ## Predict the plan
 

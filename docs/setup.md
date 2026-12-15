@@ -88,33 +88,25 @@ Keep its volumes and working copy if you need the data later.
 ## Configure the AWS tools
 
 With a real AWS account, you would create an access key and export it. Floci
-accepts any key, so use these test values in each shell that runs Terraform
-or the AWS CLI:
+accepts any key, so the guide uses test values for the local target. Copy the
+example file once from the repository root:
 
 ```bash
-export AWS_ACCESS_KEY_ID=test
-export AWS_SECRET_ACCESS_KEY=test
-export AWS_REGION=us-east-1
-export AWS_ENDPOINT_URL=http://localhost:4566
+cp .env.example .env
 ```
 
-`AWS_ENDPOINT_URL` points AWS requests at Floci. For example, with the AWS CLI:
-
-```bash
-aws s3 ls
-```
-
-This lists buckets in Floci, not in AWS. You can browse resources in the
-[Floci UI](http://localhost:4500).
+`.env` holds the four test values `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`,
+`AWS_REGION`, and `AWS_ENDPOINT_URL`. Git ignores `.env`. Never commit it.
 
 !!! warning "Use these values only for Floci"
-    Close the shell or unset these variables before working with a real AWS
-    account. Never put a real access key in `submissions/`.
+    Use session values only for training. Unset them or open a shell without
+    them before working with a real AWS account. Never put a real access key in
+    `submissions/`.
 
 ### Configure the Terraform AWS provider
 
 Floci uses the standard `hashicorp/aws` provider, not a separate provider.
-It needs provider settings beyond the shell variables above.
+It needs provider settings beyond the environment values that `.env` sets.
 Configure these before the first Terraform plan, not only when troubleshooting.
 
 Use the [Floci Terraform guide](https://floci.io/floci/getting-started/terraform/)
@@ -130,3 +122,43 @@ as the configuration reference:
 Write the provider configuration yourself and pin its version in Terraform 01.
 If you later use an S3 backend, configure it separately.
 AWS provider settings do not configure Terraform's backend.
+
+## Start a session
+
+Start the training containers with `mise run setup` first. Then start a work
+session from the repository root:
+
+```bash
+mise run session
+```
+
+The session script loads `.env`, puts the capture wrapper `tfw` on PATH, and
+refuses to start unless the training containers are running. Run `exit` to end
+the session.
+
+Inside a session, run Terraform through the wrapper:
+
+```bash
+tfw plan
+tfw apply
+```
+
+Each command lands in your slice's `evidence/capture.jsonl` with its time,
+working folder, exit status, and output. Run `tfw` from inside your slice
+folder; anywhere else, the wrapper warns and records nothing. `tfw`
+never replaces `terraform` on PATH. It refuses to record commands that print
+secrets in clear text, and the refusal message names why. Safe inspection means
+`tfw state list`, `tfw show`, and targeted checks; the wrapper refuses
+`state pull`, `state show`, and `-json` output because they print secrets in
+clear text. See [How grading works](grading.md#evidence-format) for the
+evidence contract.
+
+`AWS_ENDPOINT_URL` points AWS requests at Floci. Run the AWS CLI inside a session
+through the wrapper as well:
+
+```bash
+tfw aws s3 ls
+```
+
+This lists buckets in Floci, not in AWS. You can browse resources in the
+[Floci UI](http://localhost:4500).

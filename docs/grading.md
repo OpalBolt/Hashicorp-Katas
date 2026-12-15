@@ -5,7 +5,7 @@ icon: material/clipboard-check-outline
 # How grading works
 
 The grading skill checks your work against the slice file, including its tasks
-and Explain questions. It reads your source artifacts and run captures without
+and Explain questions. It reads your source artifacts and capture log without
 running your configuration.
 
 ## Submission layout
@@ -19,8 +19,7 @@ submissions/
     01-workflow/
       code/
       evidence/
-        task-01-plan.txt
-        task-01-resources.txt
+        capture.jsonl
       warmup/
       answers.md
     02-state/
@@ -39,15 +38,18 @@ submissions/
 ```
 
 Copy the previous slice's `code/` into the new slice, then extend it.
-Keep each slice's artifacts, run captures, and answers in its own folder.
+Keep each slice's artifacts, answers, and capture log in its own folder.
 Keep final code and authored task artifacts, including Markdown findings,
-in `code/`. Keep only transient run captures in `evidence/`.
+in `code/`. Keep the capture log and graded-task manual captures in `evidence/`.
+Warm-up artifacts, including the warm-up's manual captures, stay in `warmup/`.
 Slices that start a new tool track can start with an empty `code/` folder.
 
 Warm-up artifacts use the provisional path
 `submissions/<track>/<slice>/warmup/`. Keep that folder separate from the
-graded task's `code/` and `evidence/` folders. Do not use warm-up output as
-graded-task code or evidence.
+graded task's `code/` folder. Do not use warm-up output as graded-task code or
+evidence. Entries the capture log records while you work in `warmup/` support
+the warm-up only. Run warm-up commands from inside `warmup/`. Each log entry
+records its working folder.
 
 ## Starters and warm-ups
 
@@ -78,21 +80,82 @@ existing task number.
 
 For a Starter task or Warm-up, `Done when` and `Evidence` apply to the learner's
 completed artifact, not merely to filled blanks or supplied material. The
-grader checks every requirement against the relevant artifacts and captures.
+grader checks every requirement against the relevant artifacts and capture log
+entries.
 For text-only tasks, the authored artifact itself can prove the requirement,
 such as a diagram in Markdown.
 
 ## Evidence format
 
-Save command output, logs, and screenshots from a run in `evidence/`.
+Evidence is three things: your source artifacts in `code/`, your slice's
+`evidence/capture.jsonl`, and any artifact a task explicitly asks for, such as
+a Markdown finding or a manually captured command output.
 No template, per-check write-up, or file conversion is required.
-Use descriptive filenames with the task number, such as `task-01-plan.txt`
-or `task-02-before.json`. One capture can support several checks.
-Keep authored findings and other task artifacts in `code/`.
 
+Start a session with `mise run session`, then run your commands through `tfw`,
+for example `tfw plan` or `tfw apply`. The wrapper records each command with
+its time, working folder, exit status, and output in `evidence/capture.jsonl`.
+Routine `init`, `plan`, and `apply` runs are recorded for you.
+Do not write manual logs for them; no separate capture file is needed.
+
+Every recorded command lands in the same append-only log. Entry order is the
+history: an earlier entry sits above a later one. Before-and-after results and
+historical events such as import, migration, destroy, locking, and denied
+requests are proven by that order, not by separate filenames.
+
+Executable tasks require entries from your own run when the task asks for
+runtime proof. The grader reads source and authored artifacts in `code/` first.
+It maps each `Done when` line to log entries by content and chronological
+order, so you never name files and never repeat a `Done when` line. It uses the
+log for results that source files cannot prove, such as created resources, a
+denied request, or an earlier state of a resource.
+
+Keep enough context to identify the command, working folder, and relevant
+environment. Put any context the output omits in a short Markdown file in
+`code/`.
+
+The capture denylist stops the wrapper from recording commands that print
+secrets in clear text, such as a raw state read or a `-json` variant. The
+refusal message names why. That refusal is a guard, not a substitute for
+review: review the capture log before you share it. Redact secrets and any
+values the task excludes. Keep raw sensitive output outside the repository.
+
+Do not submit raw state, saved plans, tokens, or private keys.
+
+Failed attempts and retries in the capture log are evidence of exploration, not
+grounds for a penalty.
+
+### Terraform evidence without duplicate logs
+
+You do not need separate initialization or apply logs for routine resource
+creation and updates. The session already records those commands. Submit the
+configuration and `.terraform.lock.hcl`, and run the checks the task asks for.
+A successful plan entry also shows that the working folder was initialized.
+The lock file records the selected provider version.
+
+The presence of a `.tfstate` file alone does not prove a successful apply.
+An apply can save partial state before failing. State can also remain after
+destroy or become stale when resources change outside Terraform.
+Keep raw state locally or in its backend, not in the submission.
+Record only the relevant addresses, identifiers, or attributes, with secrets
+removed.
+
+Keep plans locally when a task asks you to review proposed actions. Keep log
+entries for historical events that final state cannot prove, such as migration,
+locking, import, or destroy. Keep failure results and before-and-after checks
+when requested. Later tasks may change or remove resources, so run each check
+while it is available.
+
+### Manual capture
+
+A task may ask you to capture output yourself. Manual capture is also the
+fallback when no capture wrapper is installed. The wrapper covers Terraform and
+the AWS CLI only. For tools it does not cover, such as the Vault CLI, capture
+output yourself with this section's syntax and keep the file in `evidence/`.
 Capture output with `>` or `tee`, or move an existing capture into `evidence/`.
-These examples show capture syntax only. Replace `your-check` with your own
-command. Run from the slice's submission folder after creating `evidence/`.
+The workflow warm-up teaches this skill. These examples show capture syntax
+only. Replace `your-check` with your own command. Run from the slice's
+submission folder after creating `evidence/`.
 
 ```bash
 your-check > evidence/task-01-check.txt 2>&1
@@ -100,45 +163,8 @@ your-check 2>&1 | tee evidence/task-01-check.txt
 ```
 
 These are alternatives. `>` and `tee` overwrite an existing file.
-Use distinct filenames for before and after results.
 `2>&1` includes error output. Check the original command's exit status.
 In Bash, `set -o pipefail` prevents `tee` from hiding a command failure.
-
-Keep enough context to identify the command, working folder, and relevant
-environment. Put any context the capture omits in a short Markdown file in
-`code/`. The grader maps files to the task's checks. You do not need to repeat
-each `Done when` line.
-
-Executable tasks require captures from your own run when the task asks for
-runtime proof. The grader reads source and authored artifacts in `code/` first.
-It uses `evidence/` to verify results that source files cannot prove, such as
-created resources, a denied request, or an earlier state of a resource.
-
-### Terraform evidence without duplicate logs
-
-You do not need separate initialization or apply logs for routine resource
-creation and updates. Submit the configuration and `.terraform.lock.hcl`.
-Capture the safe state or target checks requested by the task to show the
-resulting resources or changed values. One capture can support several checks.
-A successful plan also demonstrates that the working folder was initialized.
-The lock file records the selected provider version.
-
-The presence of a `.tfstate` file alone does not prove a successful apply.
-An apply can save partial state before failing. State can also remain after
-destroy or become stale when resources change outside Terraform.
-Keep raw state locally or in its backend, not in the submission.
-Capture only the relevant addresses, identifiers, or attributes, with secrets
-removed.
-
-Keep plans when a task asks you to review proposed actions. Keep captures of
-historical events that final state cannot prove, such as migration, locking,
-import, or destroy. Keep failure results and before-and-after checks when
-requested. Later tasks may change or remove resources, so capture each result
-while it is available.
-
-Review output before you capture or share it. Redact secrets and any values
-the task excludes. Keep raw sensitive captures outside the repository.
-Do not submit raw state, saved plans, tokens, or private keys.
 
 ## Explain answers
 
@@ -162,13 +188,16 @@ Answer:
 
 The grading skill:
 
-1. Reads the slice file, submission folder, and relevant source files.
-2. Checks every `Done when` line against source files and required run captures.
-3. Reports checks it cannot verify without running your configuration.
-4. Reports each task as `PASS`, `PARTIAL`, or `FAIL`.
-5. Names the exact unmet line and explains why it is unmet.
-6. Judges each Explain answer as `solid`, `shallow`, or `wrong`.
-7. States what an incomplete Explain answer is missing.
+1. Reads the slice file, submission folder, relevant source files, and the
+   capture log.
+2. Checks every `Done when` line against source files and `evidence/capture.jsonl`,
+   mapping lines to entries by content and order.
+3. Accepts failed attempts and retries in the log as exploration evidence.
+4. Reports checks it cannot verify without running your configuration.
+5. Reports each task as `PASS`, `PARTIAL`, or `FAIL`.
+6. Names the exact unmet line and explains why it is unmet.
+7. Judges each Explain answer as `solid`, `shallow`, or `wrong`.
+8. States what an incomplete Explain answer is missing.
 
 Evidence does not turn a failed check into a pass.
 The grader may reject evidence that does not prove the claim.

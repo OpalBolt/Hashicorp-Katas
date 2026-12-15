@@ -18,7 +18,9 @@ Prerequisite: [Vault 00 — Foundations](00-foundations.md).
 Start this slice in a new folder: `submissions/vault/01-vault-first-contact/`.
 Build the Vault dev-mode container yourself. Do not add a Vault server to the
 repository Compose file. Use fictitious test values only, and redact tokens
-from evidence.
+from evidence. The capture wrapper covers Terraform and the AWS CLI only, so
+capture Vault CLI output manually as
+[How grading works](../../grading.md#manual-capture) describes.
 
 ## Concepts
 
@@ -87,9 +89,9 @@ and confirm that a Vault client can reach it.
 
 #### Evidence to produce
 
-- The container and startup configuration.
-- Server startup and health output.
-- A redacted client check.
+- The container and startup configuration in `code/`.
+- Captured output records the server starting and staying healthy.
+- Captured output records a client reaching the server, with the token redacted.
 
 ### Task 02 — Store and version a secret
 
@@ -117,8 +119,8 @@ One fictional application's configuration path is enough. Reuse it for the later
 #### Evidence to produce
 
 - The mount and test path.
-- Redacted output for the current and earlier versions.
-- Version metadata that shows the update.
+- Captured output shows the current and earlier versions, with values redacted.
+- Captured output shows version metadata for the update.
 
 ### Warm-up for Task 03 — Review document-metadata access
 
@@ -154,7 +156,7 @@ not copy its artifact into Task answers.
 
 #### Evidence
 
-- Save the completed access review at the Starter path.
+- The completed access review sits at the Starter path.
 
 ### Task 03 — Limit a token to one read path
 
@@ -180,10 +182,10 @@ with that policy, then test both an allowed path and a different path.
 
 #### Evidence to produce
 
-- The policy file with test paths only.
-- Token metadata with the token value redacted.
-- A successful allowed-path check.
-- A denied different-path check.
+- The policy file with test paths only in `code/`.
+- Captured output shows token metadata with the token value redacted.
+- Captured output records a read of the allowed path.
+- Captured output records a denied read of the different path.
 
 ### Task 04 — Revoke a token
 
@@ -207,9 +209,9 @@ and prove that Vault rejects it afterward.
 
 #### Evidence to produce
 
-- Pre-revocation access output.
-- Revocation output or token metadata.
-- Post-revocation denial output.
+- Captured output records the token working before revocation.
+- Captured output shows the revocation or the revoked token's metadata.
+- Captured output records the denial after revocation.
 
 ## Policy allow/deny drills
 

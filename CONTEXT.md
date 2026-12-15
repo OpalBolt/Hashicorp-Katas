@@ -48,15 +48,42 @@ A list of statements that must all be true for a task to pass.
 Written questions that test understanding, not only working code.
 
 **Evidence**
-Files or source artifacts the learner produces to prove a Done when line.
-Text-only artifacts, such as a Markdown diagram, are valid evidence when the
-task checks text.
+Files or source artifacts that prove a Done when line. Produced by the
+learner or by the capture wrapper. Text-only artifacts, such as a Markdown
+diagram, are valid evidence when the task checks text.
+
+**Capture wrapper**
+A session command, `tfw`, that runs a wrapped-tool command (Terraform, the
+AWS CLI) and records it with output, exit status, and working folder into the
+capture log. Available only inside a started session; it never shadows the
+real tools.
+
+**Session script**
+A mise task that starts a subshell for katas work: it loads `.env`, puts the
+capture wrapper on PATH, and refuses to start unless the training containers
+are running. `exit` ends the session.
+
+**Capture log**
+An append-only JSONL file in the slice's evidence folder. Each entry is one
+captured command with metadata such as time, working folder, and exit status.
+
+**Capture denylist**
+Wrapped-tool commands the wrapper refuses to record because they can print
+secret values in clear text, such as raw state reads. The refusal message
+itself teaches which commands leak.
 
 **Submission**
 One slice folder under `submissions/`. It contains code, evidence, and written answers.
 
+**Manual capture**
+Capturing command output yourself with `>` or `tee`. Taught once in the
+workflow slice; the path for tools the wrapper does not cover, such as the
+Vault CLI, and the fallback when no wrapper is installed.
+
 **Grading skill**
-The learner's AI grading instructions. It checks tasks and Explain answers against the slice.
+The learner's AI grading instructions. It checks tasks and Explain answers
+against the slice, mapping Done when lines to source artifacts and capture
+log entries.
 
 **Concept hint**
 One pointer to a concept after a failed task. It does not give a fix or solution.

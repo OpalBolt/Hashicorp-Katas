@@ -5,8 +5,9 @@ This repository contains the Terraform and Vault training guide.
 ## Grade your work
 
 Keep code and authored task artifacts in each slice's `code/` folder.
-Save only transient run captures in `evidence/`. No evidence template is required.
-See [How grading works](docs/grading.md) for capture examples and submission rules.
+Keep the capture log from `tfw` and any manually captured output in `evidence/`.
+No evidence template is required.
+See [How grading works](docs/grading.md) for the evidence contract and submission rules.
 
 The harness-independent grader lives at `.agents/skills/grader/SKILL.md`.
 In an AI harness with repository access, use this prompt:
@@ -49,8 +50,9 @@ mise run setup
 ```
 
 This starts and checks Floci, Floci UI, and PostgreSQL. It seeds no data.
-Before you run Terraform or the AWS CLI against the local AWS target, set the
-shell variables in the guide's [local setup](docs/setup.md) page.
+Before you run Terraform or the AWS CLI against the local AWS target, start a
+session with `mise run session` as the guide's [local setup](docs/setup.md) page
+describes.
 
 Stop the containers and remove this project's container data:
 

@@ -24,6 +24,10 @@ Start by copying the Terraform work from
 `submissions/terraform-vault/01-terraform-vault/code/vault/`. Keep the two tracks in separate
 paths and extend them in this new folder. Use fictitious test values. Redact
 credentials, tokens, secret values, and private key material from evidence.
+Start a work session with `mise run session` and run Terraform through `tfw`.
+The capture wrapper covers Terraform and the AWS CLI only, so capture Vault CLI
+output manually as [How grading works](../../grading.md#manual-capture)
+describes.
 Follow the [Terraform evidence guidance](../../grading.md#terraform-evidence-without-duplicate-logs).
 
 ## Concepts
@@ -95,7 +99,7 @@ Effect and limit of sensitive marking: [complete]
 
 #### Evidence to produce
 
-- The completed trace at the Starter path, with no setting value.
+- The completed trace sits at the Starter path, with no setting value.
 
 ### Task 01 — Make a secret land in state
 
@@ -131,10 +135,12 @@ Use only a made-up value. The object can expose its contents as well as Terrafor
 
 #### Evidence to produce
 
-- The redacted data-source and resource configuration, plus `.terraform.lock.hcl`.
-- Redacted plan output.
-- A redacted state inspection naming the exposed path or attribute.
-- A short note explaining where the leak occurred.
+- The data-source and resource configuration in `code/`, with the value
+  redacted, plus `.terraform.lock.hcl`.
+- The capture log shows the plan output, with the value redacted.
+- The capture log or a manual capture shows a state inspection that names the
+  exposed path or attribute, with the value redacted.
+- A short note in `code/` explains where the leak occurred.
 
 ### Task 02 — Keep a secret out of state and saved plans
 
@@ -169,10 +175,14 @@ ephemeral values or offers a write-only alternative.
 
 #### Evidence to produce
 
-- The redacted configuration using the selected supported feature.
-- A redacted destination check showing that the secret reached its intended destination.
-- Redacted state and saved-plan inspections proving absence.
-- A short limitation note backed by the version or provider behavior tested.
+- The configuration in `code/` using the selected supported feature, with the
+  value redacted.
+- The capture log shows a destination check that the secret reached its
+  intended destination, with the value redacted.
+- The capture log or a manual capture shows the state and saved-plan
+  inspections that prove absence.
+- A short limitation note in `code/` backed by the version or provider behavior
+  tested.
 
 ### Task 03 — Manage Vault configuration with Terraform
 
@@ -208,10 +218,14 @@ unless you explicitly bring them under Terraform ownership.
 
 #### Evidence to produce
 
-- Redacted Terraform resources and provider configuration.
-- Redacted proposed and follow-up plan output for the three objects.
-- Redacted Vault inspections for the policy, auth method, and mount.
-- A note identifying the provider credential lifetime and storage boundary.
+- The Terraform resources and provider configuration in `code/`, with
+  credentials redacted.
+- The capture log shows the proposed plan and the follow-up plan for the three
+  objects, with values redacted.
+- Captured Vault inspection output shows the policy, auth method, and mount, with
+  values redacted.
+- A note in `code/` identifies the provider credential lifetime and storage
+  boundary.
 
 ### Task 04 — Write a safe first-token bootstrap
 
@@ -246,10 +260,11 @@ bootstrap credential is lost or exposed.
 
 #### Evidence to produce
 
-- The redacted bootstrap runbook.
-- A responsibility table or equivalent ownership record.
-- A redacted review or test record showing the sequence was checked.
-- A note describing the loss and exposure response.
+- The bootstrap runbook in `code/`, with no secret value.
+- A responsibility table or equivalent ownership record in the runbook.
+- A review or test record with no secret value that shows the sequence was
+  checked.
+- A note in `code/` describing the loss and exposure response.
 
 ## Ungraded exercise — Spot the leak in state
 

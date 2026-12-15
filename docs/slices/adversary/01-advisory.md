@@ -97,7 +97,7 @@ cite every material claim.
 
 #### Evidence to produce
 
-- A cited source register for the Terraform and Vault research.
+- A cited source register in `code/` for the Terraform and Vault research.
 - A redacted comparison of the terms and commercial facts found.
 - A note listing open questions that require confirmation from HashiCorp or
   the client.
@@ -136,7 +136,7 @@ Official sources, URLs, and access dates: [complete]
 
 #### Evidence to produce
 
-- The completed comparison and source citations at the Starter path.
+- The completed comparison and source citations sit at the Starter path.
 
 ### Task 02 — Map Enterprise features to client problems
 
@@ -169,7 +169,7 @@ client problem and identify the evidence needed before recommending it.
 
 #### Evidence to produce
 
-- A redacted feature-to-problem mapping.
+- A redacted feature-to-problem mapping in `code/`.
 - Source citations attached to the relevant mappings.
 - A short client-context record showing how each problem was established.
 
@@ -204,7 +204,7 @@ support, or Enterprise value.
 
 #### Evidence to produce
 
-- The one-page Terraform repository review checklist.
+- The one-page Terraform repository review checklist in `code/`.
 - A redacted record showing it was applied to the fictitious repository.
 - The source list and unresolved questions produced during the review.
 
@@ -239,7 +239,7 @@ operation.
 
 #### Evidence to produce
 
-- The one-page Vault setup review checklist.
+- The one-page Vault setup review checklist in `code/`.
 - A redacted record showing it was applied to the fictitious setup.
 - The source list and unresolved questions produced during the review.
 

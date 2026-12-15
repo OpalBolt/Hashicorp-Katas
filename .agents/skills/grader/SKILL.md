@@ -29,11 +29,13 @@ Include every requested slice even when its submission is missing.
 ## Assess each slice
 
 1. Read the complete task page, including constraints, evidence requirements, and all Explain questions.
-2. Inspect the submission's `code/`, `evidence/`, `answers.md`, and any task-specific artifact locations.
-3. Map submitted artifacts to every `Done when` line and required evidence item.
+2. Inspect the submission's `code/`, `evidence/capture.jsonl`, `answers.md`, and any task-specific artifact locations.
+3. Map submitted artifacts and capture log entries to every `Done when` line.
 4. If the task page requires a Warm-up, inspect its artifacts under
    `submissions/<track>/<slice>/warmup/`. Grade the Warm-up against its own
-   `Done when` and evidence requirements.
+   `Done when` and evidence requirements. The slice's capture log holds
+   warm-up commands too when the learner worked inside `warmup/`; keep them
+   with the Warm-up.
 5. Evaluate the graded Task and Explain answer separately using
    `docs/grading.md`. Do not count Warm-up output as graded-task `code/` or
    `evidence/`.
@@ -41,16 +43,24 @@ Include every requested slice even when its submission is missing.
    question has a reported result.
 
 Read source code and authored task artifacts in `code/` first.
-Inspect `evidence/` for transient output from the learner's runs.
-Infer task mappings from filenames and contents rather than requiring a manifest.
+`evidence/capture.jsonl` is the primary runtime evidence. Read its entries and
+map each `Done when` line to entries by content and chronological order rather
+than by filename.
+A later entry does not erase an earlier one: entry order proves before-and-after
+results and historical events such as import, migration, destroy, locking, or a
+denied request.
+Accept failed and retried commands as exploration evidence per `docs/grading.md`.
+Manually captured files are valid only where a task explicitly asks for manual
+capture, where no capture wrapper was installed, or for tools the wrapper does
+not cover, such as the Vault CLI.
 When a mapping remains unclear, report the exact unproven requirement.
 Distinguish empty templates and supplied examples from learner-completed work.
 For text-only tasks, inspect the authored artifact itself.
-For runtime tasks, inspect relevant source files and the learner's run captures.
+For runtime tasks, inspect relevant source files and the capture log.
 Source inspection alone cannot prove a successful run or historical event.
-For historical steps, use the relevant before and after captures.
+For historical steps, use the relevant log entries in order.
 A later intentional change or teardown does not invalidate a proven earlier result.
-Treat `evidence/` as a run-capture folder, not as the source for final code or written deliverables.
+Treat `evidence/` as a capture folder, not as the source for final code or written deliverables.
 
 Check constraints and required evidence as well as `Done when` lines.
 Identify contradictions and unsupported claims explicitly.
@@ -83,7 +93,8 @@ Never reproduce secret values in the report. Refer only to their file and locati
 Group results by slice in the guide's order.
 For each task, report its `PASS`, `PARTIAL`, or `FAIL` result.
 List every `Done when` line with its finding and supporting file location.
-Use line numbers or another precise locator, such as a screenshot filename.
+Use line numbers or another precise locator, such as a capture log entry number
+or a screenshot filename.
 Also report unmet constraints and missing required evidence.
 Name each exact unmet line and distinguish a failed result from an unproven result.
 For each non-passing task, give exactly one concept-only hint under the hint rules.

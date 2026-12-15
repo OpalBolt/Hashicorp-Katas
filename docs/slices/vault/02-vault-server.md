@@ -18,7 +18,9 @@ server configuration, and TLS decision.
 Start this slice by copying your `submissions/vault/01-vault-first-contact/code/`
 folder to `submissions/vault/02-vault-server/code/`. Extend the copied work in the
 new folder. Use fictitious test values. Keep unseal shares, credentials,
-tokens, and snapshots out of evidence and commits.
+tokens, and snapshots out of evidence and commits. The capture wrapper covers
+Terraform and the AWS CLI only, so capture Vault CLI output manually as
+[How grading works](../../grading.md#manual-capture) describes.
 
 Keep one local Vault server with integrated storage, a persistent volume, and a
 fictitious KV record. Add an AppRole, a policy, and an audit destination as the
@@ -122,10 +124,11 @@ file. Use integrated storage with data on a persistent local volume.
 
 #### Evidence to produce
 
-- The configuration and startup files.
-- Redacted startup and health output.
-- The storage configuration and persistence check.
-- A short note about the TLS choice.
+- The configuration and startup files in `code/`.
+- Captured startup and health results, with credentials redacted.
+- The storage configuration in `code/` and captured output from the persistence
+  check.
+- A short note in `code/` about the TLS choice.
 
 ### Warm-up for Task 02 — Plan archive recovery
 
@@ -150,7 +153,7 @@ Recovery evidence without shares or values: [complete]
 
 #### Evidence to produce
 
-- The completed recovery record in `submissions/vault/02-vault-server/warmup/`.
+- The completed recovery record sits in `submissions/vault/02-vault-server/warmup/`.
 
 ### Task 02 — Initialize, unseal, and restart the server
 
@@ -180,10 +183,12 @@ that the same secret is readable after recovery.
 
 #### Evidence to produce
 
-- Redacted initialization metadata showing the share count and threshold.
-- Sealed and unsealed health results.
-- Redacted restart and recovery output.
-- A post-restart check that identifies the retained test path without its value.
+- Captured initialization metadata showing the share count and threshold, with
+  values redacted.
+- Captured output shows the sealed and unsealed health results.
+- Captured restart and recovery output, with values redacted.
+- Captured output shows a post-restart check of the retained test path without
+  its value.
 
 ### Task 03 — Log in as a machine with AppRole
 
@@ -209,10 +214,10 @@ Log in with the role credentials and use the resulting token for one request.
 
 #### Evidence to produce
 
-- Redacted role and policy metadata.
-- A successful machine login check.
-- Allowed and denied request results with sensitive fields removed.
-- The configured lifetime or use limits.
+- Captured role and policy metadata, with values redacted.
+- Captured output records the machine login succeeding.
+- Captured allowed and denied request results with sensitive fields removed.
+- Captured output shows the configured lifetime or use limits.
 
 ### Task 04 — Enable an audit device
 
@@ -237,10 +242,11 @@ the audit log. Identify the request without exposing secret values.
 
 #### Evidence to produce
 
-- Redacted audit-device status.
-- The redacted client request result.
-- The matching redacted audit record.
-- A redacted failure test or server log, plus the observed behavior.
+- Captured audit-device status, with values redacted.
+- Captured output shows the client request result, with values redacted.
+- Captured output shows the matching audit record, with values redacted.
+- Captured output shows the failure test or server log, plus the observed
+  behavior.
 
 ### Task 05 — Snapshot and restore integrated storage
 
@@ -266,10 +272,12 @@ or change the record, and restore the snapshot in a safe test instance.
 
 #### Evidence to produce
 
-- Redacted snapshot completion and metadata.
-- The pre-snapshot and changed-record checks without values.
-- Restore output and the post-restore record check.
-- The location and handling statement for the snapshot, without its contents.
+- Captured snapshot completion and metadata, with values redacted.
+- Captured output shows the pre-snapshot and changed-record checks without
+  values.
+- Captured output shows the restore and the post-restore record check.
+- A note in `code/` states where the snapshot is kept and how it was handled,
+  without its contents.
 
 ### Break it on purpose (ungraded) — Reject a bad server configuration
 
@@ -292,9 +300,10 @@ the test configuration and check that the error is gone.
 
 #### Evidence to produce
 
-- The invalid setting and redacted startup error.
-- The corrected setting and redacted startup result.
-- A note identifying the separate test listener and data path.
+- Captured output shows the invalid setting and its startup error, with values
+  redacted.
+- Captured output shows the corrected setting and its startup result.
+- A note in `code/` identifies the separate test listener and data path.
 
 ## Explain
 
