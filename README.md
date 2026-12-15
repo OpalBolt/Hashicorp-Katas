@@ -50,9 +50,9 @@ mise run setup
 ```
 
 This starts and checks Floci, Floci UI, and PostgreSQL. It seeds no data.
-Before you run Terraform or the AWS CLI against the local AWS target, start a
-session with `mise run session` as the guide's [local setup](docs/setup.md) page
-describes.
+Before you run Terraform or the AWS CLI against the local AWS target, activate
+a session with `source scripts/session.sh` as the guide's
+[local setup](docs/setup.md) page describes.
 
 Stop the containers and remove this project's container data:
 

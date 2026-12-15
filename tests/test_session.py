@@ -1,0 +1,306 @@
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SESSION_SCRIPT = ROOT / "scripts/session.sh"
+AWS_VARS = (
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_REGION",
+    "AWS_ENDPOINT_URL",
+)
+ENV_FIXTURE = """AWS_ACCESS_KEY_ID=test
+AWS_SECRET_ACCESS_KEY=test
+AWS_REGION=us-east-1
+AWS_ENDPOINT_URL=http://localhost:4566
+"""
+PRINT_ENV = (
+    "for v in AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_REGION "
+    'AWS_ENDPOINT_URL; do printf "%s=%s\\n" "$v" "${!v-unset}"; done'
+)
+
+
+class SessionTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.root = Path(self.temporary.name)
+        self.scripts = self.root / "scripts"
+        self.bin = self.scripts / "bin"
+        self.bin.mkdir(parents=True)
+        self.session = self.scripts / "session.sh"
+        self.session.write_text(SESSION_SCRIPT.read_text())
+        self.write_container_stub("exit 1\n")
+        self.env = {
+            key: value
+            for key, value in os.environ.items()
+            if not key.startswith(("AWS_", "KATAS_"))
+        }
+
+    def write_container_stub(self, body):
+        stub = self.scripts / "container.sh"
+        stub.write_text("#!/bin/sh\n" + body)
+
+    def write_env(self):
+        (self.root / ".env").write_text(ENV_FIXTURE)
+
+    def run_bash(self, body, **extra_env):
+        return subprocess.run(
+            ["bash", "-c", body],
+            cwd=self.root,
+            env={**self.env, **extra_env},
+            text=True,
+            capture_output=True,
+        )
+
+    def test_executing_the_script_prints_the_source_hint(self):
+        result = subprocess.run(
+            ["bash", str(self.session)],
+            cwd=self.root,
+            env=self.env,
+            text=True,
+            capture_output=True,
+        )
+
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("source scripts/session.sh", result.stderr)
+
+    def test_unreadable_containers_return_nonzero_and_keep_the_shell(self):
+        body = (
+            ". scripts/session.sh; "
+            'printf "status=%s\\n" "$?"; echo alive; '
+            f'printf "PATH=%s\\n" "$PATH"; {PRINT_ENV}'
+        )
+        result = self.run_bash(body)
+
+        self.assertIn("mise run setup", result.stderr)
+        self.assertIn("status=1", result.stdout)
+        self.assertIn("alive", result.stdout)
+        self.assertIn(f"PATH={self.env['PATH']}\n", result.stdout)
+        for name in AWS_VARS:
+            self.assertIn(f"{name}=unset", result.stdout)
+        self.assertNotIn("Katas session active", result.stdout)
+
+    def test_stopped_service_reports_the_setup_hint(self):
+        self.write_container_stub(
+            'case "$*" in\n'
+            '  "compose ps -q") printf "floci-id\\n" ;;\n'
+            "  inspect*) printf 'false floci\\n' ;;\n"
+            "esac\n"
+        )
+        body = '. scripts/session.sh; printf "status=%s\\n" "$?"; echo alive'
+
+        result = self.run_bash(body)
+
+        self.assertIn("Service floci is not running", result.stderr)
+        self.assertIn("mise run setup", result.stderr)
+        self.assertIn("status=1", result.stdout)
+        self.assertIn("alive", result.stdout)
+
+    def test_missing_env_file_reports_the_copy_hint(self):
+        body = (
+            '. scripts/session.sh; printf "status=%s\\n" "$?"; echo alive; '
+            'printf "PATH=%s\\n" "$PATH"'
+        )
+
+        result = self.run_bash(body, KATAS_SKIP_GATE="1")
+
+        self.assertIn("cp .env.example .env", result.stderr)
+        self.assertIn("status=1", result.stdout)
+        self.assertIn("alive", result.stdout)
+        self.assertIn(f"PATH={self.env['PATH']}\n", result.stdout)
+
+    def test_source_activates_the_session(self):
+        self.write_env()
+        body = (
+            ". scripts/session.sh; "
+            'printf "status=%s\\n" "$?"; '
+            f'printf "PATH=%s\\n" "$PATH"; {PRINT_ENV}'
+        )
+        result = self.run_bash(body, KATAS_SKIP_GATE="1")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("status=0", result.stdout)
+        self.assertIn("tfw is on PATH", result.stdout)
+        self.assertIn("katas-off", result.stdout)
+        self.assertIn(f"PATH={self.bin}:{self.env['PATH']}\n", result.stdout)
+        self.assertIn("AWS_ACCESS_KEY_ID=test", result.stdout)
+        self.assertIn("AWS_SECRET_ACCESS_KEY=test", result.stdout)
+        self.assertIn("AWS_REGION=us-east-1", result.stdout)
+        self.assertIn("AWS_ENDPOINT_URL=http://localhost:4566", result.stdout)
+
+    def test_sourcing_twice_keeps_one_path_entry(self):
+        self.write_env()
+        body = ". scripts/session.sh; . scripts/session.sh; " 'printf "%s\\n" "$PATH"'
+
+        result = self.run_bash(body, KATAS_SKIP_GATE="1")
+
+        self.assertEqual(result.stdout.count(str(self.bin)), 1, result.stdout)
+
+    def test_katas_off_removes_the_path_entry_and_unsets_the_aws_vars(self):
+        self.write_env()
+        body = (
+            ". scripts/session.sh >/dev/null; katas-off; "
+            f'printf "PATH=%s\\n" "$PATH"; {PRINT_ENV}; '
+            "command -v katas-off >/dev/null && echo function=present "
+            "|| echo function=gone"
+        )
+        result = self.run_bash(body, KATAS_SKIP_GATE="1")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("katas session off", result.stdout)
+        self.assertIn(f"PATH={self.env['PATH']}\n", result.stdout)
+        self.assertIn("function=gone", result.stdout)
+        for name in AWS_VARS:
+            self.assertIn(f"{name}=unset", result.stdout)
+
+    def test_katas_off_restores_a_preset_aws_var(self):
+        self.write_env()
+        body = (
+            ". scripts/session.sh >/dev/null; "
+            'printf "active=%s\\n" "$AWS_REGION"; '
+            "katas-off >/dev/null; "
+            f"{PRINT_ENV}"
+        )
+        result = self.run_bash(body, KATAS_SKIP_GATE="1", AWS_REGION="eu-west-1")
+
+        self.assertIn("active=us-east-1", result.stdout)
+        self.assertIn("AWS_REGION=eu-west-1", result.stdout)
+        self.assertIn("AWS_ACCESS_KEY_ID=unset", result.stdout)
+        self.assertIn("AWS_ENDPOINT_URL=unset", result.stdout)
+
+    def test_katas_off_restores_after_a_failed_resource(self):
+        self.write_env()
+        body = (
+            ". scripts/session.sh >/dev/null; "
+            "rm .env; "
+            '. scripts/session.sh; printf "resource=%s\\n" "$?"; '
+            "katas-off; "
+            'unset KATAS_SKIP_GATE; '
+            'printf "katas_left=%s\\n" "$(compgen -v | grep -c "^KATAS")"; '
+            f"{PRINT_ENV}"
+        )
+        result = self.run_bash(body, KATAS_SKIP_GATE="1", AWS_REGION="eu-west-1")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("resource=1", result.stdout)
+        self.assertIn("cp .env.example .env", result.stderr)
+        self.assertIn("katas_left=0", result.stdout)
+        self.assertIn("AWS_REGION=eu-west-1", result.stdout)
+        self.assertIn("AWS_ACCESS_KEY_ID=unset", result.stdout)
+        self.assertIn("AWS_ENDPOINT_URL=unset", result.stdout)
+
+    def test_katas_off_keeps_an_unexported_preset_aws_var_unexported(self):
+        self.write_env()
+        body = (
+            "AWS_REGION=eu-west-1; "
+            ". scripts/session.sh >/dev/null; "
+            "katas-off >/dev/null; "
+            'printf "declare=%s\\n" "$(declare -p AWS_REGION)"; '
+            f"{PRINT_ENV}"
+        )
+        result = self.run_bash(body, KATAS_SKIP_GATE="1")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("AWS_REGION=eu-west-1", result.stdout)
+        self.assertIn("declare -- AWS_REGION", result.stdout)
+
+    def test_katas_off_restores_an_exported_preset_aws_var_exported(self):
+        self.write_env()
+        body = (
+            ". scripts/session.sh >/dev/null; katas-off >/dev/null; "
+            'printf "declare=%s\\n" "$(declare -p AWS_REGION)"; '
+            'env | grep "^AWS_REGION=" || echo not-exported'
+        )
+        result = self.run_bash(body, KATAS_SKIP_GATE="1", AWS_REGION="eu-west-1")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("declare -x AWS_REGION", result.stdout)
+        self.assertIn("AWS_REGION=eu-west-1", result.stdout)
+
+    def test_resourcing_and_katas_off_keep_the_original_aws_region(self):
+        self.write_env()
+        body = (
+            ". scripts/session.sh >/dev/null; "
+            'printf "first=%s\\n" "$AWS_REGION"; '
+            ". scripts/session.sh >/dev/null; "
+            'printf "second=%s\\n" "$AWS_REGION"; '
+            "katas-off >/dev/null; "
+            'printf "restored=%s\\n" "$AWS_REGION"'
+        )
+        result = self.run_bash(body, KATAS_SKIP_GATE="1", AWS_REGION="eu-west-1")
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("first=us-east-1", result.stdout)
+        self.assertIn("second=us-east-1", result.stdout)
+        self.assertIn("restored=eu-west-1", result.stdout)
+
+    def test_env_missing_a_key_fails_and_exports_nothing(self):
+        fixture = ENV_FIXTURE.replace("AWS_REGION=us-east-1\n", "")
+        (self.root / ".env").write_text(fixture)
+        body = (
+            ". scripts/session.sh; "
+            'printf "status=%s\\n" "$?"; echo alive; '
+            f'printf "PATH=%s\\n" "$PATH"; {PRINT_ENV}'
+        )
+        result = self.run_bash(body, KATAS_SKIP_GATE="1")
+
+        self.assertIn("is missing: AWS_REGION", result.stderr)
+        self.assertIn("status=1", result.stdout)
+        self.assertIn("alive", result.stdout)
+        self.assertIn(f"PATH={self.env['PATH']}\n", result.stdout)
+        for name in AWS_VARS:
+            self.assertIn(f"{name}=unset", result.stdout)
+
+    def test_env_export_line_is_treated_as_missing(self):
+        fixture = ENV_FIXTURE.replace(
+            "AWS_REGION=us-east-1", "export AWS_REGION=us-east-1"
+        )
+        (self.root / ".env").write_text(fixture)
+        body = '. scripts/session.sh; printf "status=%s\\n" "$?"; echo alive'
+        result = self.run_bash(body, KATAS_SKIP_GATE="1")
+
+        self.assertIn("is missing: AWS_REGION", result.stderr)
+        self.assertIn("status=1", result.stdout)
+        self.assertIn("alive", result.stdout)
+
+    @unittest.skipUnless(shutil.which("zsh"), "zsh is not installed")
+    def test_zsh_source_returns_the_bash_hint(self):
+        self.write_env()
+        result = subprocess.run(
+            ["zsh", "-c", "source scripts/session.sh; echo status=$?"],
+            cwd=self.root,
+            env=self.env,
+            text=True,
+            capture_output=True,
+        )
+
+        self.assertIn("needs bash", result.stderr)
+        self.assertIn("status=1", result.stdout)
+
+    def test_katas_off_removes_the_path_entry_from_any_position(self):
+        self.write_env()
+        for placement in (
+            "{bin}:/usr/bin:/bin",
+            "/usr/bin:{bin}:/bin",
+            "/usr/bin:/bin:{bin}",
+        ):
+            with self.subTest(placement=placement):
+                path = placement.format(bin=self.bin)
+                body = (
+                    f'PATH="{path}"; . scripts/session.sh >/dev/null; '
+                    f'PATH="{path}"; katas-off >/dev/null; printf "%s\\n" "$PATH"'
+                )
+
+                result = self.run_bash(body, KATAS_SKIP_GATE="1")
+
+                self.assertEqual(result.stdout, "/usr/bin:/bin\n", result.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

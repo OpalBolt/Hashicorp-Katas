@@ -22,10 +22,6 @@ depends = ["install"]
 description = "Serve the guide locally"
 run = "mkdocs serve"
 
-[tasks.session]
-description = "Start a katas work session with tfw and .env"
-run = "sh scripts/session.sh"
-
 [tasks.start]
 description = "Start the Floci, Floci UI, and PostgreSQL containers"
 run = "sh scripts/container.sh compose up --detach"

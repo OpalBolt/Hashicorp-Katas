@@ -19,10 +19,10 @@ Copy `submissions/terraform/02-state/code/` into its `code/` folder and extend t
 Keep the local AWS resources and remote state from the previous slice
 working while you add isolated environment state.
 
-Use the local AWS target at `localhost:4566`. Start a work session with
-`mise run session` and run Terraform through `tfw`. Use fictitious test values
-only. Keep the configuration and state ready for the Terraform and Vault slice
-that follows.
+Use the local AWS target at `localhost:4566`. Activate a work session with
+`source scripts/session.sh` and run Terraform through `tfw`. Use fictitious
+test values only. Keep the configuration and state ready for the Terraform and
+Vault slice that follows.
 Follow the [Terraform evidence guidance](../../grading.md#terraform-evidence-without-duplicate-logs).
 
 ## Concepts

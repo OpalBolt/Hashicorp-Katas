@@ -230,8 +230,9 @@ submissions/capstone/code/mossvale-supply/ your working copy
 Use the customer start and reset tasks in `customers/mossvale-supply/README.md`.
 Never edit the baseline. Keep authored task artifacts in
 `submissions/capstone/code/`. Keep runtime captures in
-`submissions/capstone/evidence/`. Start a work session with
-`mise run session`, and the capture log records each wrapped command in order.
+`submissions/capstone/evidence/`. Activate a work session with
+`source scripts/session.sh` from the repo root, and the capture log records
+each wrapped command in order.
 Follow the [evidence format](grading.md#evidence-format).
 Keep your build-stage answers in `submissions/capstone/answers.md`. Give each
 task Explain answer a heading that matches its question, such as

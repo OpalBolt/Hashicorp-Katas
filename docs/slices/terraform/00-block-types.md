@@ -16,9 +16,9 @@ value.
 
 This foundations slice needs only the local provider, so the tasks use no cloud
 resources. The work session still checks the training containers: run
-`mise run setup` once, then start a work session as
-[Local setup](../../setup.md#start-a-session) describes, so your task commands
-land in the capture log.
+`mise run setup` once, then activate a work session with
+`source scripts/session.sh` as [Local setup](../../setup.md#start-a-session)
+describes, so your task commands land in the capture log.
 
 Use the provided `submissions/terraform/00-block-types/` folder.
 Its `example/` and `code/` folders keep the example and your task separate.

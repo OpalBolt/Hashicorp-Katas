@@ -55,13 +55,13 @@ diagram, are valid evidence when the task checks text.
 **Capture wrapper**
 A session command, `tfw`, that runs a wrapped-tool command (Terraform, the
 AWS CLI) and records it with output, exit status, and working folder into the
-capture log. Available only inside a started session; it never shadows the
+capture log. Available only while a session is active; it never shadows the
 real tools.
 
 **Session script**
-A mise task that starts a subshell for katas work: it loads `.env`, puts the
-capture wrapper on PATH, and refuses to start unless the training containers
-are running. `exit` ends the session.
+A sourced script that activates the katas environment in the current shell: it
+loads `.env`, puts the capture wrapper on PATH, and refuses to activate unless
+the training containers are running. `katas-off` deactivates it.
 
 **Capture log**
 An append-only JSONL file in the slice's evidence folder. Each entry is one

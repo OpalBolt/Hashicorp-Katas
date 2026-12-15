@@ -17,10 +17,10 @@ without creating cloud resources.
 
 Start this slice in a new folder: `submissions/terraform/01-workflow/`.
 
-Use the local AWS target at `localhost:4566`. Start a work session with
-`mise run session` first, then run Terraform through the capture wrapper, for
-example `tfw plan`. [Local setup](../../setup.md#start-a-session) covers the
-one-time `.env` setup.
+Use the local AWS target at `localhost:4566`. Activate a work session with
+`source scripts/session.sh` from the repo root, then run Terraform through the
+capture wrapper, for example `tfw plan`.
+[Local setup](../../setup.md#start-a-session) covers the one-time `.env` setup.
 Write all Terraform configuration yourself.
 Follow the [Terraform evidence guidance](../../grading.md#terraform-evidence-without-duplicate-logs).
 You do not need separate initialization or apply logs.

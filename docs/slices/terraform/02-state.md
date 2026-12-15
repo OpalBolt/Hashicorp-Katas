@@ -18,9 +18,10 @@ previous slice's Task 04 leaves its resources present. After you capture that
 task's evidence, clean up the resources from the original working folder and
 state. Task 01 in this slice then recreates them with a new working state.
 
-Use the local AWS target at `localhost:4566`. Start a work session with
-`mise run session` and run Terraform through `tfw`. Use fictitious test values
-only. Keep the configuration and state that the next slice will need.
+Use the local AWS target at `localhost:4566`. Activate a work session with
+`source scripts/session.sh` and run Terraform through `tfw`. Use fictitious
+test values only. Keep the configuration and state that the next slice will
+need.
 Follow the [Terraform evidence guidance](../../grading.md#terraform-evidence-without-duplicate-logs).
 
 ## Concepts

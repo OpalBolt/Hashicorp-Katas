@@ -92,9 +92,10 @@ Evidence is three things: your source artifacts in `code/`, your slice's
 a Markdown finding or a manually captured command output.
 No template, per-check write-up, or file conversion is required.
 
-Start a session with `mise run session`, then run your commands through `tfw`,
-for example `tfw plan` or `tfw apply`. The wrapper records each command with
-its time, working folder, exit status, and output in `evidence/capture.jsonl`.
+Activate a session with `source scripts/session.sh` from the repo root, then
+run your commands through `tfw`, for example `tfw plan` or `tfw apply`. The
+wrapper records each command with its time, working folder, exit status, and
+output in `evidence/capture.jsonl`.
 Routine `init`, `plan`, and `apply` runs are recorded for you.
 Do not write manual logs for them; no separate capture file is needed.
 

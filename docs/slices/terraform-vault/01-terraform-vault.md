@@ -24,7 +24,8 @@ Start by copying the Terraform work from
 `submissions/terraform-vault/01-terraform-vault/code/vault/`. Keep the two tracks in separate
 paths and extend them in this new folder. Use fictitious test values. Redact
 credentials, tokens, secret values, and private key material from evidence.
-Start a work session with `mise run session` and run Terraform through `tfw`.
+Activate a work session with `source scripts/session.sh` and run Terraform
+through `tfw`.
 The capture wrapper covers Terraform and the AWS CLI only, so capture Vault CLI
 output manually as [How grading works](../../grading.md#manual-capture)
 describes.

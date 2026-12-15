@@ -99,8 +99,8 @@ cp .env.example .env
 `AWS_REGION`, and `AWS_ENDPOINT_URL`. Git ignores `.env`. Never commit it.
 
 !!! warning "Use these values only for Floci"
-    Use session values only for training. Unset them or open a shell without
-    them before working with a real AWS account. Never put a real access key in
+    Use session values only for training. Run `katas-off` (or open a new shell)
+    before working with a real AWS account. Never put a real access key in
     `submissions/`.
 
 ### Configure the Terraform AWS provider
@@ -125,18 +125,23 @@ AWS provider settings do not configure Terraform's backend.
 
 ## Start a session
 
-Start the training containers with `mise run setup` first. Then start a work
-session from the repository root:
+Start the training containers with `mise run setup` first. From the repository
+root, activate a work session in your current shell:
 
 ```bash
-mise run session
+source scripts/session.sh
 ```
 
 The session script loads `.env`, puts the capture wrapper `tfw` on PATH, and
-refuses to start unless the training containers are running. Run `exit` to end
-the session.
+refuses to activate unless the training containers are running. It activates in
+the shell you run it from, so your own environment, tools, and history stay as
+they are.
 
-Inside a session, run Terraform through the wrapper:
+While the session is active, the `.env` values override any real AWS
+credentials in that shell. Run `katas-off` to deactivate it: `tfw` leaves PATH
+and the AWS values from before the session come back.
+
+With the session active, run Terraform through the wrapper:
 
 ```bash
 tfw plan
@@ -153,8 +158,8 @@ secrets in clear text, and the refusal message names why. Safe inspection means
 clear text. See [How grading works](grading.md#evidence-format) for the
 evidence contract.
 
-`AWS_ENDPOINT_URL` points AWS requests at Floci. Run the AWS CLI inside a session
-through the wrapper as well:
+`AWS_ENDPOINT_URL` points AWS requests at Floci. Run the AWS CLI through the
+wrapper as well:
 
 ```bash
 tfw aws s3 ls
